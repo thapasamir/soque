@@ -1,0 +1,39 @@
+Vision & One-liner
+
+Vision: Help small organizations, schools, NGOs, and local businesses consistently create and post professional social content without the hassle of planning, writing, or designing.
+
+One-liner: “An AI-driven social media autopilot that creates, schedules, and posts multilingual content tailored to your brand and calendar.”
+
+Problem Statement
+
+Small orgs often lack a dedicated social media manager.
+
+They must manually track events, design posts, and adapt formats.
+
+Pain points: wasted time, missed dates, bilingual struggles, high tool costs.
+
+Core Solution
+
+A web app that:
+
+Imports/provides Event Packs (holidays, awareness days, org-specific).
+
+Suggests posts based on previous posting patterns.
+
+Auto-generates posts (images + multilingual captions) using a brand kit.
+
+Schedules & publishes automatically across multiple platforms.
+
+Adapts to each platform (formats, hashtags, caption length).
+
+Learns & recommends best posting times and cadence.
+
+Target Users
+
+Small orgs/NGOs (schools, clinics, clubs, churches, shops).
+
+SMBs (restaurants, gyms, salons, tuition centers).
+
+Agencies/freelancers managing multiple clients.
+
+Corporate comms teams for internal events.
