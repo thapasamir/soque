@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  soque_db:
+    image: postgres:16-alpine
+    container_name: soque_db
+    environment:
+      POSTGRES_USER: soque
+      POSTGRES_PASSWORD: soque123
+      POSTGRES_DB: soque
+    ports:
+      - "5432:5432"
+    volumes:
+      - soque_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U soque -d soque"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  soque_redis:
+    image: redis:7-alpine
+    container_name: soque_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - soque_redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  soque_web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: soque_web
+    ports:
+      - "9000:9000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://soque:soque123@soque_db:5432/soque
+      - POSTGRES_HOST=soque_db
+      - POSTGRES_USER=soque
+      - POSTGRES_PASSWORD=soque123
+      - POSTGRES_DB=soque
+      - CELERY_BROKER_URL=redis://soque_redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://soque_redis:6379/0
+      - ENVIRONMENT=development
+      - DEBUG=true
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      soque_db:
+        condition: service_healthy
+      soque_redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  soque_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: soque_worker
+    command: celery -A app.core.celery_app:celery_app worker --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://soque:soque123@soque_db:5432/soque
+      - POSTGRES_HOST=soque_db
+      - POSTGRES_USER=soque
+      - POSTGRES_PASSWORD=soque123
+      - POSTGRES_DB=soque
+      - CELERY_BROKER_URL=redis://soque_redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://soque_redis:6379/0
+    depends_on:
+      soque_db:
+        condition: service_healthy
+      soque_redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  soque_postgres_data:
+    name: soque_postgres_data
+  soque_redis_data:
+    name: soque_redis_data
